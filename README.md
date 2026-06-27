@@ -1,36 +1,160 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# AI-Powered Digital Epidemiologist
 
-## Getting Started
+### Enhancing Data Monitoring for Health Solutions
 
-First, run the development server:
+An advanced, end-to-end healthcare platform that integrates point-of-care **AI medical image diagnostics** with real-time, population-level **epidemiological disease surveillance**. The platform screens medical scans (Chest X-Rays, Skin Lesions, Retinal Scans, Blood Smears) and automatically aggregates metadata to map outbreak trends, trigger threshold alerts, and help public health agencies combat infectious diseases.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🌟 UN SDG 3 Alignment
+
+This platform is directly engineered to support the **United Nations Sustainable Development Goal 3: Good Health and Well-being**, specifically targets:
+* **Target 3.3 (Combat Communicable Diseases):** Employs deep-learning classifiers to detect and report Tuberculosis, Malaria, and respiratory infections rapidly.
+* **Target 3.d (Early Warning & Risk Management):** Implements automated anomaly detection algorithms that warn regional departments when localized case counts exceed standard deviations.
+
+---
+
+## 📂 Project Structure
+
+```text
+├── fastapi_app/
+│   └── main.py              # FastAPI server hosting PyTorch/TensorFlow CNN predictions
+├── prisma/
+│   └── schema.prisma        # Prisma ORM schema for Neon PostgreSQL database
+├── src/
+│   ├── app/
+│   │   ├── api/             # Next.js API routes (predict, history, statistics, alerts)
+│   │   ├── about/           # About Project details & Kaggle dataset scripts
+│   │   ├── alerts/          # Outbreak Warning screen
+│   │   ├── analytics/       # Epidemiological chart widgets (Recharts)
+│   │   ├── dashboard/       # Diagnostic image upload workspace
+│   │   ├── history/         # Audit table for diagnostic scans
+│   │   ├── login/           # Authentication portal
+│   │   └── signup/          # Station registration portal
+│   ├── components/          # Reusable Navbar, Sidebar, Layout containers
+│   ├── context/             # Global React AppContext & state persistence (localStorage)
+│   └── utils/               # Mock data blueprints & prediction algorithms
+├── datasets/                # Local datasets folder (Kaggle weight files training target)
+└── README.md                # Setup & operations manual
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Getting Started
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+### 1. Next.js Frontend Installation
+From the project root folder:
+```bash
+# Install dependencies
+npm install
 
-## Learn More
+# Start Next.js development server
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) to view the client.
 
-To learn more about Next.js, take a look at the following resources:
+### 2. FastAPI AI Model Server Setup
+Navigate to the `fastapi_app` directory to spin up the CNN inference server:
+```bash
+# Navigate to FastAPI folder
+cd fastapi_app
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Install Python requirements
+pip install fastapi uvicorn pillow pydantic python-multipart
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+# Start the uvicorn development server
+uvicorn main:app --reload --port 8000
+```
+API docs will be available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
-## Deploy on Vercel
+*To redirect Next.js `/api/predict` queries to your FastAPI server, update the `fetch` block inside `src/app/api/predict/route.ts` to reference `http://127.0.0.1:8000/predict`.*
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. Database Sync with Prisma
+Ensure you have a PostgreSQL or Neon Serverless instance connection string, then configure your environment file:
+1. Create a `.env` file at the project root:
+   ```env
+   DATABASE_URL="postgresql://username:password@ep-host-12345.us-east-2.aws.neon.tech/epidemiologist?sslmode=require"
+   ```
+2. Sync your database tables:
+   ```bash
+   npx prisma db push
+   ```
+3. Open database editor (optional):
+   ```bash
+   npx prisma studio
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+---
+
+## 📊 Kaggle Datasets & Local Setup
+
+To train or test the CNN classifiers, download the datasets from Kaggle. Create a `/datasets` folder in the root directory and organize them as follows:
+
+### 1. Chest X-Ray (Pneumonia)
+* **Kaggle Source:** `paultimothymooney/chest-xray-pneumonia`
+* **Download Command:**
+  ```bash
+  kaggle datasets download -d paultimothymooney/chest-xray-pneumonia
+  ```
+* **Directory Structure:**
+  ```text
+  datasets/
+  └── chest_xray/
+      ├── train/
+      │   ├── NORMAL/
+      │   └── PNEUMONIA/
+      └── test/
+          ├── NORMAL/
+          └── PNEUMONIA/
+  ```
+
+### 2. Malaria Cell Images
+* **Kaggle Source:** `iarunava/cell-images-for-detecting-malaria`
+* **Download Command:**
+  ```bash
+  kaggle datasets download -d iarunava/cell-images-for-detecting-malaria
+  ```
+* **Directory Structure:**
+  ```text
+  datasets/
+  └── malaria/
+      └── cell_images/
+          ├── Parasitized/
+          └── Uninfected/
+  ```
+
+### 3. Skin Cancer (ISIC 2019 Lesions)
+* **Kaggle Source:** `nodoubtsisters/isic-2019-skin-lesion-images`
+* **Download Command:**
+  ```bash
+  kaggle datasets download -d nodoubtsisters/isic-2019-skin-lesion-images
+  ```
+* **Directory Structure:**
+  ```text
+  datasets/
+  └── skin_lesions/
+      ├── ISIC_2019_Training_Input/
+      └── ISIC_2019_Training_GroundTruth.csv
+  ```
+
+### 4. Diabetic Retinopathy Retina Images
+* **Kaggle Source:** `prasunroy/diabetic-retinopathy-image-dataset`
+* **Download Command:**
+  ```bash
+  kaggle datasets download -d prasunroy/diabetic-retinopathy-image-dataset
+  ```
+* **Directory Structure:**
+  ```text
+  datasets/
+  └── retina_scans/
+      ├── healthy/
+      └── diseased/
+  ```
+
+---
+
+## 🔒 Security & HIPAA compliance
+In a live deployment:
+1. **Anonymization:** Strip Patient Health Information (PHI) metadata from image tags prior to transmission.
+2. **Access Control:** Enforce role-based access controls (RBAC) separating diagnostic providers from surveillance researchers.
+3. **Data Transit:** All connections must be over SSL/TLS (HTTPS).

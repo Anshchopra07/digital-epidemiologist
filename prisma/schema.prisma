@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") // Set this to your Neon PostgreSQL connection string
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password  String   // Hashed password
+  role      String   @default("PROVIDER") // PROVIDER or RESEARCHER
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  scans     Scan[]
+}
+
+model Scan {
+  id              String   @id @default(cuid())
+  date            DateTime @default(now())
+  scanType        String   // "Chest X-Ray", "Skin Lesion", "Retina Scan", "Blood Smear"
+  disease         String   // E.g., "Pneumonia", "Melanoma"
+  confidence      Float    // Percentage confidence (e.g. 94.2)
+  severity        String   // "Low", "Moderate", "High"
+  recommendations String[] // Actionable recommendations
+  imageUrl        String?  // Cloudinary/S3 image URL path
+  patientId       String?  // Optional identifier for tracking
+  userId          String   // Reference to User
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([scanType])
+  @@index([severity])
+  @@index([date])
+}
+
+model OutbreakAlert {
+  id                 String   @id @default(cuid())
+  disease            String
+  location           String
+  percentageIncrease Float
+  timeframe          String
+  severity           String   // "Low", "Medium", "High"
+  date               DateTime @default(now())
+  description        String
+  active             Boolean  @default(true)
+
+  @@index([location])
+  @@index([disease])
+  @@index([active])
+}
